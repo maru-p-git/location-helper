@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>位置情報を取得中...</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+    <div id="message" class="text-center p-8 bg-white rounded-lg shadow-md">
+        <h1 class="text-2xl font-bold text-gray-800">位置情報を取得しています...</h1>
+        <p class="mt-2 text-gray-600">ブラウザの許可を求める表示が出たら「許可」を押してください。</p>
+    </div>
+
+    <script>
+        // --- 設定項目 ---
+        // この設定はあなたのGoogleフォーム情報に正しく設定済みです。
+        const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScPQgDk3lBTlnXsmt3IPkvyuYNI8aGOMGKLo9isaEzWtUzqvg/viewform";
+        const LATITUDE_FIELD_ID = "entry.1955648722";
+        const LONGITUDE_FIELD_ID = "entry.1252943404";
+
+        const messageDiv = document.getElementById('message');
+
+        function showError(message) {
+            messageDiv.innerHTML = `
+                <h1 class="text-2xl font-bold text-red-600">エラー</h1>
+                <p class="mt-2 text-gray-600">${message}</p>
+                <p class="mt-4 text-sm text-gray-500">このウィンドウを閉じて、もう一度お試しください。</p>
+            `;
+        }
+
+        function getLocationAndRedirect() {
+            if (!navigator.geolocation) {
+                showError("お使いのブラウザは位置情報取得に対応していません。");
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                // 成功した場合の処理
+                (position) => {
+                    const latitude = position.coords.latitude;
+                    const longitude = position.coords.longitude;
+
+                    // GoogleフォームのURLを組み立てる
+                    const formUrlWithParams = `${GOOGLE_FORM_URL}?usp=pp_url&${LATITUDE_FIELD_ID}=${latitude}&${LONGITUDE_FIELD_ID}=${longitude}`;
+                    
+                    // 組み立てたURLに自動で移動する
+                    window.location.href = formUrlWithParams;
+                },
+                // エラーが発生した場合の処理
+                (error) => {
+                    switch (error.code) {
+                        case error.PERMISSION_DENIED:
+                            showError("位置情報の利用が許可されませんでした。ブラウザの設定を確認してください。");
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            showError("位置情報を取得できませんでした。");
+                            break;
+                        case error.TIMEOUT:
+                            showError("位置情報の取得がタイムアウトしました。");
+                            break;
+                        default:
+                            showError("不明なエラーが発生しました。");
+                            break;
+                    }
+                }
+            );
+        }
+
+        // ページが読み込まれたら、すぐに処理を開始する
+        window.onload = getLocationAndRedirect;
+    </script>
+
+</body>
+</html>
